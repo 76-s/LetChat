@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LetChat</title>
+    <link rel="stylesheet" href="./styles.css?v=20260521-refactor">
+  </head>
+  <body>
+    <section class="auth-screen" id="authScreen" aria-label="登录">
+      <form class="auth-panel" id="authForm">
+        <div>
+          <p class="eyebrow">LetChat</p>
+          <h1>登录</h1>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="账号模式">
+          <button class="auth-tab active" id="loginModeButton" type="button">登录</button>
+          <button class="auth-tab" id="registerModeButton" type="button">注册</button>
+        </div>
+        <label>
+          <span>账号</span>
+          <input id="accountInput" type="text" placeholder="例如：byte76" maxlength="20" autocomplete="username" required>
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="passwordInput" type="password" placeholder="至少 6 位" minlength="6" maxlength="64" autocomplete="current-password" required>
+        </label>
+        <label class="register-only" id="displayNameField">
+          <span>昵称</span>
+          <input id="registerDisplayNameInput" type="text" placeholder="你的显示昵称" maxlength="24" autocomplete="nickname">
+        </label>
+        <label class="register-only" id="profileIdField">
+          <span>个人 ID</span>
+          <input id="registerProfileIdInput" type="text" placeholder="4-20 位字母、数字、下划线或短横线" maxlength="20">
+        </label>
+        <p class="field-hint" id="authHint">登录后进入聊天。</p>
+        <button class="primary-button auth-submit" id="authSubmitButton" type="submit">登录</button>
+      </form>
+    </section>
+
+    <main class="app-shell is-hidden" id="appShell">
+      <nav class="app-nav" aria-label="主导航">
+        <button class="nav-profile" id="profileButton" type="button" aria-label="个人名片" title="个人名片">
+          <span class="avatar" id="myAvatar" aria-hidden="true">我</span>
+        </button>
+        <button class="nav-button active" data-view="messages" type="button" aria-label="消息" title="消息">
+          <span aria-hidden="true">💬</span>
+        </button>
+        <button class="nav-button" data-view="requests" type="button" aria-label="好友" title="好友">
+          <span class="nav-icon-people" aria-hidden="true"></span>
+          <span class="nav-badge is-hidden" id="requestBadge"></span>
+        </button>
+        <button class="nav-button" data-view="moments" type="button" aria-label="朋友圈" title="朋友圈">
+          <span class="nav-icon-moments" aria-hidden="true"></span>
+        </button>
+        <span class="nav-spacer"></span>
+        <button class="nav-button subtle" id="logoutButton" type="button" aria-label="退出登录" title="退出登录">
+          <span aria-hidden="true">⇥</span>
+        </button>
+      </nav>
+
+      <aside class="sidebar" aria-label="侧边栏">
+        <header class="brand-bar">
+          <div>
+            <p class="eyebrow">LetChat</p>
+            <h1 id="sidebarTitle">消息</h1>
+          </div>
+          <div class="header-actions">
+            <button class="icon-button" id="newFriendButton" type="button" aria-label="添加好友" title="添加好友">
+              +
+            </button>
+          </div>
+        </header>
+
+        <label class="search-box sidebar-search" for="sidebarSearchInput">
+          <span aria-hidden="true">⌕</span>
+          <input id="sidebarSearchInput" type="search" placeholder="搜索联系人或消息" autocomplete="off">
+        </label>
+
+        <section class="side-view active" id="messagesView" aria-label="消息列表">
+          <section class="friend-list" id="friendList" aria-label="好友"></section>
+        </section>
+
+        <section class="side-view request-panel" id="requestPanel" aria-label="好友">
+          <button class="contact-manager" id="contactManagerButton" type="button">
+            <span class="row-icon people" aria-hidden="true"></span>
+            <strong>通讯录管理</strong>
+          </button>
+          <button class="contact-row" id="friendRequestsToggle" type="button" aria-expanded="false">
+            <span class="contact-caret">›</span>
+            <span>新的朋友</span>
+            <em class="section-badge is-hidden" id="incomingRequestCount"></em>
+          </button>
+          <div class="request-list is-collapsed" id="requestList"></div>
+          <button class="contact-row" id="contactsToggle" type="button" aria-expanded="false">
+            <span class="contact-caret">›</span>
+            <span>联系人</span>
+            <em class="section-count" id="contactsGroupCount">0</em>
+          </button>
+          <section class="contact-list" id="contactList" aria-label="联系人"></section>
+          <button class="text-button refresh-inline" id="refreshRequestsButton" type="button">刷新</button>
+        </section>
+
+        <section class="side-view" id="momentsView" aria-label="朋友圈">
+        </section>
+
+        <section class="side-view" id="profileView" aria-label="个人名片"></section>
+      </aside>
+
+      <section class="chat-panel" aria-label="聊天窗口">
+        <header class="chat-header">
+          <div class="avatar" id="activeAvatar" aria-hidden="true">L</div>
+          <div class="chat-title">
+            <h2 id="activeName">选择一位好友</h2>
+            <p id="activeStatus">本地会话</p>
+          </div>
+        </header>
+
+        <div class="message-list" id="messageList" aria-live="polite"></div>
+
+        <div class="attachment-preview is-hidden" id="attachmentPreview"></div>
+
+        <form class="composer" id="messageForm">
+          <input id="messageFileInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          <div class="composer-surface">
+            <textarea id="messageInput" rows="4" placeholder="输入消息" autocomplete="off"></textarea>
+            <footer class="composer-toolbar">
+              <div class="composer-tools">
+                <button class="tool-button" id="attachButton" type="button" aria-label="发送图片或动图" title="发送图片或动图">▧</button>
+                <button class="tool-button" id="voiceButton" type="button" aria-label="语音消息" title="语音消息">
+                  <span class="mic-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+              <button class="send-button" type="submit">发送</button>
+            </footer>
+            <div class="voice-recorder is-hidden" id="voiceRecorderPanel" aria-live="polite">
+              <button class="voice-cancel-button" id="cancelVoiceButton" type="button" aria-label="取消录音" title="取消录音">×</button>
+              <div class="voice-wave" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <strong id="voiceDuration">00:00</strong>
+              <button class="voice-send-button" id="sendVoiceButton" type="button" aria-label="发送语音" title="发送语音">↑</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="contacts-panel is-hidden" id="contactsPanel" aria-label="好友详情">
+        <article class="contact-card">
+          <header class="contact-card-header">
+            <div class="avatar large" id="contactCardAvatar" aria-hidden="true">友</div>
+            <div>
+              <h2 id="contactCardName">新的朋友</h2>
+              <p id="contactCardMeta">查看和处理好友申请</p>
+            </div>
+          </header>
+          <div class="contact-info-block">
+            <div>
+              <dt id="contactInfoPrimaryLabel">待处理</dt>
+              <dd id="contactCardPrimary">暂无待处理申请</dd>
+            </div>
+            <div>
+              <dt id="contactInfoSecondaryLabel">说明</dt>
+              <dd id="contactCardSecondary">通过个人 ID 添加好友，对方同意后才会建立双方会话。</dd>
+            </div>
+            <div>
+              <dt id="contactInfoTertiaryLabel">来源</dt>
+              <dd id="contactCardTertiary">LetChat 通讯录</dd>
+            </div>
+          </div>
+          <div class="contact-actions-row">
+            <button class="contact-action is-hidden" id="contactMessageButton" type="button">
+              <span aria-hidden="true">💬</span>
+              <strong>发消息</strong>
+            </button>
+            <button class="contact-action is-hidden" id="editFriendNoteButton" type="button">
+              <span aria-hidden="true">✎</span>
+              <strong>备注</strong>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <section class="moments-panel is-hidden" id="momentsPanel" aria-label="朋友圈">
+        <header class="moments-topbar">
+          <h1>朋友圈</h1>
+          <button class="icon-button" type="button" aria-label="发布动态" title="发布动态">+</button>
+        </header>
+        <div class="moments-cover" aria-label="朋友圈封面">
+          <div class="moments-user">
+            <strong id="momentsName">我</strong>
+            <span class="avatar" id="momentsAvatar" aria-hidden="true">我</span>
+          </div>
+        </div>
+        <section class="moments-feed">
+          <article class="moment-card">
+            <span class="avatar small" aria-hidden="true">L</span>
+            <div>
+              <strong>LetChat</strong>
+              <p>朋友圈功能已预留。这里会用于发布文字、图片和状态更新。</p>
+              <div class="moment-photo-grid" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <time>刚刚</time>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <dialog class="friend-dialog" id="friendDialog">
+      <form method="dialog" class="dialog-surface" id="friendForm">
+        <header>
+          <h2>发送好友申请</h2>
+          <button class="icon-button quiet" value="cancel" type="button" id="closeDialogButton" aria-label="关闭" title="关闭">
+            ×
+          </button>
+        </header>
+        <label>
+          <span>对方 ID</span>
+          <input id="friendProfileIdInput" type="text" placeholder="例如：linxia_2026" maxlength="20" required>
+        </label>
+        <p class="field-hint" id="friendIdHint">先查找用户，再发送好友申请。</p>
+        <div class="lookup-card is-hidden" id="friendLookupCard"></div>
+        <label>
+          <span>备注</span>
+          <input id="friendNoteInput" type="text" placeholder="可选" maxlength="32">
+        </label>
+        <footer>
+          <button class="secondary-button" value="cancel" type="button" id="cancelDialogButton">取消</button>
+          <button class="secondary-button" id="lookupFriendButton" type="button">查找</button>
+          <button class="primary-button" value="default" type="submit">发送申请</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="friend-dialog" id="profileDialog">
+      <form method="dialog" class="dialog-surface" id="profileForm">
+        <header>
+          <h2>个人信息</h2>
+          <button class="icon-button quiet" value="cancel" type="button" id="closeProfileDialogButton" aria-label="关闭" title="关闭">
+            ×
+          </button>
+        </header>
+        <div class="identity-preview">
+          <span class="avatar large" id="profilePreviewAvatar" aria-hidden="true">我</span>
+          <div>
+            <strong id="profilePreviewName">我</strong>
+            <button class="copy-id-button" id="copyProfileIdButton" type="button">复制 ID</button>
+          </div>
+        </div>
+        <label class="avatar-upload-field">
+          <span>头像</span>
+          <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+          <strong>选择头像</strong>
+          <em id="avatarFileName">未选择文件</em>
+        </label>
+        <p class="field-hint" id="avatarHint">支持 PNG、JPG、WebP、GIF，最大 2MB。</p>
+        <label>
+          <span>昵称</span>
+          <input id="profileNameInput" type="text" placeholder="你的昵称" maxlength="24" required>
+        </label>
+        <label>
+          <span>个人 ID</span>
+          <input id="profileIdInput" type="text" placeholder="4-20 位字母、数字、下划线或短横线" maxlength="20" required>
+        </label>
+        <p class="field-hint" id="profileHint">别人可以通过这个 ID 添加你。</p>
+        <label>
+          <span>状态</span>
+          <input id="profileStatusInput" type="text" placeholder="例如：在线" maxlength="32">
+        </label>
+        <footer>
+          <button class="secondary-button" value="cancel" type="button" id="cancelProfileDialogButton">取消</button>
+          <button class="primary-button" value="default" type="submit">保存</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="friend-dialog" id="friendNoteDialog">
+      <form method="dialog" class="dialog-surface" id="friendNoteForm">
+        <header>
+          <h2>修改备注</h2>
+          <button class="icon-button quiet" value="cancel" type="button" id="closeFriendNoteDialogButton" aria-label="关闭" title="关闭">
+            ×
+          </button>
+        </header>
+        <label>
+          <span>好友备注</span>
+          <input id="friendNoteEditInput" type="text" placeholder="留空则使用原昵称" maxlength="32">
+        </label>
+        <p class="field-hint" id="friendNoteHint">备注只会显示在你的通讯录中。</p>
+        <footer>
+          <button class="secondary-button" value="cancel" type="button" id="cancelFriendNoteDialogButton">取消</button>
+          <button class="primary-button" value="default" type="submit">保存</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="friend-dialog" id="friendCardDialog">
+      <div class="dialog-surface">
+        <header>
+          <h2>好友名片</h2>
+          <button class="icon-button quiet" type="button" id="closeFriendCardButton" aria-label="关闭" title="关闭">
+            ×
+          </button>
+        </header>
+        <div class="identity-preview">
+          <span class="avatar large" id="cardAvatar" aria-hidden="true">L</span>
+          <div>
+            <strong id="cardName">好友</strong>
+            <p id="cardProfileId">在线</p>
+          </div>
+        </div>
+        <dl class="card-fields">
+          <div>
+            <dt>状态</dt>
+            <dd id="cardStatus">在线</dd>
+          </div>
+          <div>
+            <dt>备注</dt>
+            <dd id="cardNote">无</dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
+
+    <dialog class="self-card-dialog" id="selfCardDialog">
+      <article class="self-card-surface">
+        <button class="self-card-close" id="closeSelfCardButton" type="button" aria-label="关闭" title="关闭">×</button>
+        <header class="self-card-head">
+          <span class="avatar large" id="selfCardAvatar" aria-hidden="true">我</span>
+          <div>
+            <h2 id="selfCardName">我</h2>
+            <p>个人ID：<strong id="selfCardProfileId">letchat_me</strong></p>
+            <p>状态：<strong id="selfCardStatus">在线</strong></p>
+          </div>
+        </header>
+        <div class="self-card-line">
+          <strong>朋友圈</strong>
+          <span>暂未发布动态</span>
+        </div>
+        <button class="self-card-action" id="selfCardMessageButton" type="button">
+          <span aria-hidden="true">💬</span>
+          <strong>发消息</strong>
+        </button>
+      </article>
+    </dialog>
+
+    <dialog class="image-preview-dialog" id="imagePreviewDialog">
+      <button class="image-preview-close" id="closeImagePreviewButton" type="button" aria-label="关闭预览" title="关闭预览">×</button>
+      <img id="previewImage" alt="图片预览">
+    </dialog>
+
+    <script src="./config.js?v=20260523-deploy"></script>
+    <script src="./app.js?v=20260523-deploy"></script>
+  </body>
+</html>
