@@ -805,11 +805,6 @@ function render() {
   renderAttachmentPreview();
 }
 
-async function loadMe() {
-  const payload = await api("/api/me");
-  currentUser = payload.user;
-}
-
 async function loadFriends() {
   const payload = await api("/api/friends");
   friends = payload.friends;

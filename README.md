@@ -1,13 +1,12 @@
 # LetChat
 
-LetChat 是一个轻量聊天应用原型，包含账号登录、好友关系、文字消息、图片消息和语音消息。
+LetChat 是一个轻量聊天应用原型，包含账号注册/登录、好友关系、文字消息、图片消息和语音消息。
 
 技术组成：
 
 - 前端：原生 HTML / CSS / JavaScript
 - 后端：Python FastAPI
 - 数据库：Postgres
-- 媒体：图片、动图、语音消息，音频接口支持 HTTP Range 分段播放
 
 ## 项目结构
 
@@ -69,15 +68,13 @@ ALLOWED_ORIGINS="http://127.0.0.1:8000,http://localhost:8000"
 - `AUTO_INIT_DB=true` 会在服务启动时自动检查并初始化表结构。
 - `ALLOWED_ORIGINS` 用逗号分隔，前后端同域部署时通常不需要额外配置。
 
-前端运行时配置在 `config.js`：
+前端运行时配置在 `config.js`。前后端同域运行时保持为空；如果前端和后端分开托管，再填写后端 API 地址。
 
 ```js
 window.LETCHAT_CONFIG = {
   apiBase: "",
 };
 ```
-
-前后端同域部署时保持为空；如果前端和后端分开托管，再把 `apiBase` 改成后端 API 地址。
 
 ## 本地启动
 
@@ -93,13 +90,6 @@ uvicorn backend.main:app --reload
 ```text
 http://127.0.0.1:8000
 ```
-
-### 常见错误
-
-- 登录显示“请求失败”：前端没有连到后端，检查 `config.js` 的 `apiBase`。
-- 浏览器控制台有 CORS 错误：检查后端 `ALLOWED_ORIGINS` 是否包含当前前端域名。
-- 后端启动失败：检查环境变量，尤其是 `DATABASE_URL` 和 `APP_SECRET`。
-- 本地能用、公网不能录音：浏览器要求麦克风在 HTTPS 或 localhost 下使用。
 
 ## 语音消息策略
 
@@ -127,7 +117,7 @@ node --check app.js
 python3 -m compileall backend
 ```
 
-如果要做运行级验证，需要先安装 `requirements.txt` 并配置可用的 Postgres 数据库。
+运行级验证需要先安装依赖并配置可用的 Postgres 数据库。
 
 ## 运行入口
 
