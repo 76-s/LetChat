@@ -79,6 +79,96 @@ uvicorn backend.main:app --reload
 http://127.0.0.1:8000
 ```
 
+## Netlify 发布
+
+Netlify 适合托管本项目的前端静态文件，但不会自动运行 FastAPI 后端。公网发布需要“两段式”：
+
+1. 前端：Netlify
+2. 后端：Render、Railway、Fly.io、VPS 等可以运行 `uvicorn backend.main:app` 的平台
+3. 数据库：Neon Postgres
+
+### 1. 部署后端
+
+以 Render 为例：
+
+- New Web Service
+- 连接 GitHub 仓库
+- Runtime 选择 Python
+- Build Command：
+
+```bash
+pip install -r requirements.txt
+```
+
+- Start Command：
+
+```bash
+uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+```
+
+- Environment Variables：
+
+```text
+DATABASE_URL="你的 Neon pooled connection string"
+DATABASE_DIRECT_URL="你的 Neon direct connection string"
+APP_SECRET="一段足够长的随机字符串"
+AUTO_INIT_DB="true"
+ALLOWED_ORIGINS="https://soft-quokka-66d4b8.netlify.app"
+```
+
+如果后续绑定自定义域名，把 `ALLOWED_ORIGINS` 改成：
+
+```text
+ALLOWED_ORIGINS="https://soft-quokka-66d4b8.netlify.app,https://你的域名"
+```
+
+后端部署成功后，访问：
+
+```text
+https://你的后端域名/api/health
+```
+
+看到 `{"status":"ok"}` 表示后端和数据库连通。
+
+### 2. 配置 Netlify 前端
+
+编辑 [config.js](./config.js)，把 `apiBase` 改成你的后端域名：
+
+```js
+window.LETCHAT_CONFIG = {
+  apiBase: "https://你的后端域名",
+};
+```
+
+注意不要在末尾加 `/`。例如：
+
+```js
+window.LETCHAT_CONFIG = {
+  apiBase: "https://letchat-api.onrender.com",
+};
+```
+
+提交并推送到 GitHub，Netlify 重新部署后，登录请求会从：
+
+```text
+https://soft-quokka-66d4b8.netlify.app/api/auth/login
+```
+
+变成：
+
+```text
+https://你的后端域名/api/auth/login
+```
+
+### 3. Netlify 构建设置
+
+如果使用 GitHub 导入仓库：
+
+- Build command：留空
+- Publish directory：项目根目录 `.`
+
+因为本项目没有前端构建步骤，`index.html`、`app.js`、`styles.css`、`config.js` 可以直接作为静态文件发布。
+
 ### 常见错误
 
 - 登录显示“请求失败”：前端没有连到后端，检查 `config.js` 的 `apiBase`。
@@ -136,14 +226,8 @@ python3 -m compileall backend
 - `POST /api/messages/upload`
 - `GET /api/media/{media_id}`
 
-
-https://letchat-6p9i.onrender.com/
-https://letchat-production.up.railway.app
-
-
 ## 后续扩展建议
 
 - 加 WebSocket：复用当前 token 鉴权，服务端写入消息后向在线接收方实时推送。
 - 消息分页：把 `GET /api/messages/{friend_id}` 的固定 `LIMIT 200` 改成游标分页。
 - 媒体对象存储：当前媒体存在 Postgres `BYTEA`，原型简单；文件变大后可迁移到对象存储，只在数据库保存 metadata。
-
