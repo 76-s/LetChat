@@ -1,18 +1,20 @@
 # LetChat
 
-LetChat 是一个轻量聊天原型：
+LetChat 是一个轻量聊天应用原型，包含账号登录、好友关系、文字消息、图片消息和语音消息。
+
+技术组成：
 
 - 前端：原生 HTML / CSS / JavaScript
 - 后端：Python FastAPI
-- 数据库：Neon Postgres
-- 媒体：图片、动图、语音消息，媒体接口支持 HTTP Range 分段播放
+- 数据库：Postgres
+- 媒体：图片、动图、语音消息，音频接口支持 HTTP Range 分段播放
 
 ## 项目结构
 
 ```text
 .
 ├── index.html              # 应用页面
-├── config.js               # 前端运行时配置，公网部署时填写后端 API 地址
+├── config.js               # 前端运行时配置
 ├── app.js                  # 前端状态、渲染、交互、录音/播放
 ├── styles.css              # 应用样式
 ├── schema.sql              # Postgres 表结构与约束
@@ -52,17 +54,30 @@ cp .env.example .env
 示例：
 
 ```text
-DATABASE_URL="postgresql://USER:PASSWORD@HOST-pooler/neondb?sslmode=require&channel_binding=require"
-DATABASE_DIRECT_URL="postgresql://USER:PASSWORD@HOST/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME?sslmode=require"
+DATABASE_DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME?sslmode=require"
 APP_SECRET="replace-with-a-long-random-secret"
 AUTO_INIT_DB="true"
+ALLOWED_ORIGINS="http://127.0.0.1:8000,http://localhost:8000"
 ```
 
-建议：
+说明：
 
-- `DATABASE_URL` 使用 Neon pooled connection string，给 Web 请求使用。
-- `DATABASE_DIRECT_URL` 使用 direct connection string，给 schema 初始化使用。
-- 生产环境务必替换 `APP_SECRET`。
+- `DATABASE_URL` 是应用运行时数据库连接。
+- `DATABASE_DIRECT_URL` 用于初始化或迁移表结构；不配置时会回退到 `DATABASE_URL`。
+- `APP_SECRET` 用于签发登录 token，生产环境必须替换为足够长的随机字符串。
+- `AUTO_INIT_DB=true` 会在服务启动时自动检查并初始化表结构。
+- `ALLOWED_ORIGINS` 用逗号分隔，前后端同域部署时通常不需要额外配置。
+
+前端运行时配置在 `config.js`：
+
+```js
+window.LETCHAT_CONFIG = {
+  apiBase: "",
+};
+```
+
+前后端同域部署时保持为空；如果前端和后端分开托管，再把 `apiBase` 改成后端 API 地址。
 
 ## 本地启动
 
@@ -79,102 +94,12 @@ uvicorn backend.main:app --reload
 http://127.0.0.1:8000
 ```
 
-## Netlify 发布
-
-Netlify 适合托管本项目的前端静态文件，但不会自动运行 FastAPI 后端。公网发布需要“两段式”：
-
-1. 前端：Netlify
-2. 后端：Render、Railway、Fly.io、VPS 等可以运行 `uvicorn backend.main:app` 的平台
-3. 数据库：Neon Postgres
-
-### 1. 部署后端
-
-以 Render 为例：
-
-- New Web Service
-- 连接 GitHub 仓库
-- Runtime 选择 Python
-- Build Command：
-
-```bash
-pip install -r requirements.txt
-```
-
-- Start Command：
-
-```bash
-uvicorn backend.main:app --host 0.0.0.0 --port $PORT
-```
-
-- Environment Variables：
-
-```text
-DATABASE_URL="你的 Neon pooled connection string"
-DATABASE_DIRECT_URL="你的 Neon direct connection string"
-APP_SECRET="一段足够长的随机字符串"
-AUTO_INIT_DB="true"
-ALLOWED_ORIGINS="https://soft-quokka-66d4b8.netlify.app"
-```
-
-如果后续绑定自定义域名，把 `ALLOWED_ORIGINS` 改成：
-
-```text
-ALLOWED_ORIGINS="https://soft-quokka-66d4b8.netlify.app,https://你的域名"
-```
-
-后端部署成功后，访问：
-
-```text
-https://你的后端域名/api/health
-```
-
-看到 `{"status":"ok"}` 表示后端和数据库连通。
-
-### 2. 配置 Netlify 前端
-
-编辑 [config.js](./config.js)，把 `apiBase` 改成你的后端域名：
-
-```js
-window.LETCHAT_CONFIG = {
-  apiBase: "https://你的后端域名",
-};
-```
-
-注意不要在末尾加 `/`。例如：
-
-```js
-window.LETCHAT_CONFIG = {
-  apiBase: "https://letchat-api.onrender.com",
-};
-```
-
-提交并推送到 GitHub，Netlify 重新部署后，登录请求会从：
-
-```text
-https://soft-quokka-66d4b8.netlify.app/api/auth/login
-```
-
-变成：
-
-```text
-https://你的后端域名/api/auth/login
-```
-
-### 3. Netlify 构建设置
-
-如果使用 GitHub 导入仓库：
-
-- Build command：留空
-- Publish directory：项目根目录 `.`
-
-因为本项目没有前端构建步骤，`index.html`、`app.js`、`styles.css`、`config.js` 可以直接作为静态文件发布。
-
 ### 常见错误
 
 - 登录显示“请求失败”：前端没有连到后端，检查 `config.js` 的 `apiBase`。
-- 浏览器控制台有 CORS 错误：后端 `ALLOWED_ORIGINS` 没包含 Netlify 域名。
-- 后端启动失败：检查 Render/Railway 的环境变量，尤其是 `DATABASE_URL` 和 `APP_SECRET`。
-- 本地能用、公网不能录音：浏览器要求麦克风在 HTTPS 或 localhost 下使用；Netlify HTTPS 是可用的。
+- 浏览器控制台有 CORS 错误：检查后端 `ALLOWED_ORIGINS` 是否包含当前前端域名。
+- 后端启动失败：检查环境变量，尤其是 `DATABASE_URL` 和 `APP_SECRET`。
+- 本地能用、公网不能录音：浏览器要求麦克风在 HTTPS 或 localhost 下使用。
 
 ## 语音消息策略
 
@@ -202,7 +127,17 @@ node --check app.js
 python3 -m compileall backend
 ```
 
-如果要做运行级验证，需要先安装 `requirements.txt` 并配置可用的 Neon 数据库。
+如果要做运行级验证，需要先安装 `requirements.txt` 并配置可用的 Postgres 数据库。
+
+## 运行入口
+
+生产环境可使用 ASGI 服务器启动：
+
+```bash
+uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+```
+
+其中 `$PORT` 由运行环境提供。本项目没有前端构建步骤，静态页面由后端直接提供。
 
 ## 当前 API
 
