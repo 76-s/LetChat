@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LetChat</title>
-    <link rel="stylesheet" href="./styles.css?v=20260521-refactor">
+    <link rel="stylesheet" href="./styles.css?v=20260527-mobile">
   </head>
   <body>
     <section class="auth-screen" id="authScreen" aria-label="登录">
@@ -42,16 +42,20 @@
       <nav class="app-nav" aria-label="主导航">
         <button class="nav-profile" id="profileButton" type="button" aria-label="个人名片" title="个人名片">
           <span class="avatar" id="myAvatar" aria-hidden="true">我</span>
+          <span class="nav-label">个人名片</span>
         </button>
         <button class="nav-button active" data-view="messages" type="button" aria-label="消息" title="消息">
-          <span aria-hidden="true">💬</span>
+          <span class="nav-glyph" aria-hidden="true">💬</span>
+          <span class="nav-label">消息</span>
         </button>
         <button class="nav-button" data-view="requests" type="button" aria-label="好友" title="好友">
           <span class="nav-icon-people" aria-hidden="true"></span>
           <span class="nav-badge is-hidden" id="requestBadge"></span>
+          <span class="nav-label">好友</span>
         </button>
         <button class="nav-button" data-view="moments" type="button" aria-label="朋友圈" title="朋友圈">
           <span class="nav-icon-moments" aria-hidden="true"></span>
+          <span class="nav-label">朋友圈</span>
         </button>
         <span class="nav-spacer"></span>
         <button class="nav-button subtle" id="logoutButton" type="button" aria-label="退出登录" title="退出登录">
@@ -66,8 +70,12 @@
             <h1 id="sidebarTitle">消息</h1>
           </div>
           <div class="header-actions">
+            <button class="mobile-action-button" id="mobileSearchButton" type="button" aria-label="搜索" aria-expanded="false">
+              搜索
+            </button>
             <button class="icon-button" id="newFriendButton" type="button" aria-label="添加好友" title="添加好友">
-              +
+              <span class="desktop-add-icon" aria-hidden="true">+</span>
+              <span class="mobile-add-label">添加</span>
             </button>
           </div>
         </header>
@@ -109,6 +117,7 @@
 
       <section class="chat-panel" aria-label="聊天窗口">
         <header class="chat-header">
+          <button class="mobile-back-button" id="mobileChatBackButton" type="button" aria-label="返回消息列表" title="返回消息列表">‹</button>
           <div class="avatar" id="activeAvatar" aria-hidden="true">L</div>
           <div class="chat-title">
             <h2 id="activeName">选择一位好友</h2>
@@ -151,6 +160,7 @@
       </section>
 
       <section class="contacts-panel is-hidden" id="contactsPanel" aria-label="好友详情">
+        <button class="mobile-panel-back" id="mobileContactBackButton" type="button" aria-label="返回好友列表" title="返回好友列表">‹ 返回</button>
         <article class="contact-card">
           <header class="contact-card-header">
             <div class="avatar large" id="contactCardAvatar" aria-hidden="true">友</div>
@@ -350,6 +360,10 @@
           <span aria-hidden="true">💬</span>
           <strong>发消息</strong>
         </button>
+        <div class="self-card-tools">
+          <button class="secondary-button" id="selfCardEditButton" type="button">编辑资料</button>
+          <button class="secondary-button" id="selfCardLogoutButton" type="button">退出登录</button>
+        </div>
       </article>
     </dialog>
 
@@ -359,6 +373,6 @@
     </dialog>
 
     <script src="./config.js?v=20260523-deploy"></script>
-    <script src="./app.js?v=20260523-deploy"></script>
+    <script src="./app.js?v=20260527-mobile"></script>
   </body>
 </html>

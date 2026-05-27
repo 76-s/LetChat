@@ -18,6 +18,9 @@ let messages = {};
 let activeFriendId = null;
 let selectedContactFriendId = null;
 let activeView = "messages";
+let mobileConversationOpen = false;
+let mobileContactOpen = false;
+let mobileSearchOpen = false;
 let contactPanelMode = "requests";
 let friendRequestsExpanded = false;
 let contactsExpanded = false;
@@ -154,9 +157,14 @@ const selfCardName = document.querySelector("#selfCardName");
 const selfCardProfileId = document.querySelector("#selfCardProfileId");
 const selfCardStatus = document.querySelector("#selfCardStatus");
 const selfCardMessageButton = document.querySelector("#selfCardMessageButton");
+const selfCardEditButton = document.querySelector("#selfCardEditButton");
+const selfCardLogoutButton = document.querySelector("#selfCardLogoutButton");
 const imagePreviewDialog = document.querySelector("#imagePreviewDialog");
 const previewImage = document.querySelector("#previewImage");
 const closeImagePreviewButton = document.querySelector("#closeImagePreviewButton");
+const mobileSearchButton = document.querySelector("#mobileSearchButton");
+const mobileChatBackButton = document.querySelector("#mobileChatBackButton");
+const mobileContactBackButton = document.querySelector("#mobileContactBackButton");
 
 async function api(path, options = {}) {
   const isFormData = options.body instanceof FormData;
@@ -375,6 +383,9 @@ function showApp() {
 
 function setActiveView(nextView) {
   activeView = nextView;
+  mobileConversationOpen = false;
+  mobileContactOpen = false;
+  mobileSearchOpen = false;
   renderNavigation();
 }
 
@@ -387,6 +398,10 @@ function renderNavigation() {
   };
   const incomingCount = friendRequests.incoming?.length ?? 0;
   appShell.dataset.view = activeView;
+  appShell.classList.toggle("mobile-conversation-open", activeView === "messages" && mobileConversationOpen);
+  appShell.classList.toggle("mobile-contact-open", activeView === "requests" && mobileContactOpen);
+  appShell.classList.toggle("mobile-search-open", mobileSearchOpen);
+  mobileSearchButton.setAttribute("aria-expanded", String(mobileSearchOpen));
   sidebarTitle.textContent = titles[activeView] ?? "消息";
   requestBadge.textContent = incomingCount > 0 ? formatCount(incomingCount) : "";
   requestBadge.classList.toggle("is-hidden", incomingCount === 0);
@@ -473,6 +488,9 @@ function getLastMessage(friendId) {
 async function openConversation(peerId, options = {}) {
   activeFriendId = peerId;
   activeView = "messages";
+  mobileConversationOpen = true;
+  mobileContactOpen = false;
+  mobileSearchOpen = false;
   if (options.highlightMessageId) {
     pendingHighlightMessageId = options.highlightMessageId;
   }
@@ -578,6 +596,7 @@ function renderContactsList() {
     item.addEventListener("click", () => {
       selectedContactFriendId = friend.id;
       contactPanelMode = "friend";
+      mobileContactOpen = true;
       render();
     });
     item.addEventListener("contextmenu", (event) => {
@@ -1476,6 +1495,9 @@ function logout() {
   activeFriendId = null;
   selectedContactFriendId = null;
   activeView = "messages";
+  mobileConversationOpen = false;
+  mobileContactOpen = false;
+  mobileSearchOpen = false;
   contactPanelMode = "requests";
   searchResults = { contacts: [], messages: [] };
   isSearching = false;
@@ -1572,6 +1594,22 @@ profileButton.addEventListener("contextmenu", (event) => {
 navButtons.forEach((button) => {
   button.addEventListener("click", () => setActiveView(button.dataset.view));
 });
+mobileSearchButton.addEventListener("click", () => {
+  mobileSearchOpen = !mobileSearchOpen;
+  renderNavigation();
+  if (mobileSearchOpen) {
+    sidebarSearchInput.focus();
+  }
+});
+mobileChatBackButton.addEventListener("click", () => {
+  stopPlayingVoice();
+  mobileConversationOpen = false;
+  renderNavigation();
+});
+mobileContactBackButton.addEventListener("click", () => {
+  mobileContactOpen = false;
+  renderNavigation();
+});
 newFriendButton.addEventListener("click", openFriendDialog);
 closeDialogButton.addEventListener("click", closeFriendDialog);
 cancelDialogButton.addEventListener("click", closeFriendDialog);
@@ -1580,6 +1618,14 @@ cancelProfileDialogButton.addEventListener("click", closeProfileDialog);
 closeFriendCardButton.addEventListener("click", () => friendCardDialog.close());
 closeSelfCardButton.addEventListener("click", () => selfCardDialog.close());
 selfCardMessageButton.addEventListener("click", openSelfConversation);
+selfCardEditButton.addEventListener("click", () => {
+  selfCardDialog.close();
+  openProfileDialog();
+});
+selfCardLogoutButton.addEventListener("click", () => {
+  selfCardDialog.close();
+  logout();
+});
 closeFriendNoteDialogButton.addEventListener("click", () => friendNoteDialog.close());
 cancelFriendNoteDialogButton.addEventListener("click", () => friendNoteDialog.close());
 closeImagePreviewButton.addEventListener("click", closeImagePreview);
@@ -1589,6 +1635,7 @@ refreshRequestsButton.addEventListener("click", refreshQuietly);
 contactManagerButton.addEventListener("click", () => {
   contactPanelMode = "manager";
   selectedContactFriendId = null;
+  mobileContactOpen = true;
   render();
 });
 friendRequestsToggle.addEventListener("click", () => {

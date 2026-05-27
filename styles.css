@@ -229,6 +229,14 @@ button:focus-visible {
   flex: 1;
 }
 
+.nav-label,
+.mobile-action-button,
+.mobile-add-label,
+.mobile-back-button,
+.mobile-panel-back {
+  display: none;
+}
+
 .nav-button,
 .nav-profile {
   position: relative;
@@ -1469,6 +1477,20 @@ h1 {
   font-size: 20px;
 }
 
+.self-card-tools {
+  display: flex;
+  gap: 10px;
+}
+
+.self-card-tools button {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 760;
+}
+
 .image-preview-dialog {
   width: 100vw;
   height: 100vh;
@@ -1899,53 +1921,184 @@ h1 {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1024px) and (pointer: coarse) {
+  body {
+    min-height: 100svh;
+    background: var(--panel);
+  }
+
   .app-shell {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100svh;
     min-height: 0;
     margin: 0;
-    grid-template-columns: 64px 112px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) calc(62px + env(safe-area-inset-bottom));
     border: 0;
     border-radius: 0;
+    box-shadow: none;
   }
 
-  .app-shell[data-view="requests"] {
-    grid-template-columns: 64px 236px minmax(0, 1fr);
-  }
-
+  .app-shell[data-view="requests"],
   .app-shell[data-view="moments"] {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) calc(62px + env(safe-area-inset-bottom));
   }
 
   .app-nav {
-    padding: 14px 8px;
-    gap: 12px;
+    grid-column: 1;
+    grid-row: 2;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    align-items: stretch;
+    padding: 0 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    background: var(--panel);
+  }
+
+  .nav-profile {
+    order: 4;
+  }
+
+  .nav-button[data-view="messages"] {
+    order: 1;
+  }
+
+  .nav-button[data-view="requests"] {
+    order: 2;
+  }
+
+  .nav-button[data-view="moments"] {
+    order: 3;
   }
 
   .nav-button,
   .nav-profile {
-    width: 44px;
-    height: 44px;
+    width: 100%;
+    height: 62px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 0;
+    color: var(--muted);
+    background: transparent;
+    font-size: 20px;
+  }
+
+  .nav-button:hover,
+  .nav-button.active,
+  .nav-profile:hover,
+  .nav-profile.active {
+    color: var(--accent);
+    background: transparent;
+  }
+
+  .nav-button.active::before,
+  .nav-profile.active::before {
+    top: 0;
+    left: 50%;
+    width: 28px;
+    height: 3px;
+    transform: translateX(-50%);
+  }
+
+  .nav-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 680;
+    line-height: 1;
+  }
+
+  .nav-profile .avatar {
+    width: 23px;
+    height: 23px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  .nav-icon-people {
+    width: 23px;
+    height: 23px;
+  }
+
+  .nav-icon-moments {
+    width: 22px;
+    height: 22px;
+  }
+
+  .nav-spacer,
+  .nav-button.subtle {
+    display: none;
+  }
+
+  .nav-badge {
+    right: calc(50% - 28px);
+    top: 6px;
+  }
+
+  .sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    border-right: 0;
   }
 
   .brand-bar {
-    padding: 14px 10px;
-    align-items: start;
-    flex-direction: column;
+    min-height: 62px;
+    justify-content: flex-end;
+    padding: max(12px, env(safe-area-inset-top)) 16px 8px;
+    border-bottom: 0;
+  }
+
+  .brand-bar > div:first-child {
+    display: none;
   }
 
   .header-actions {
-    flex-direction: column-reverse;
+    flex-direction: row;
+    gap: 8px;
   }
 
-  h1 {
-    font-size: 19px;
+  .mobile-action-button,
+  #newFriendButton {
+    width: auto;
+    height: 38px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 16px;
+    color: var(--ink);
+    background: var(--panel);
+    font-size: 14px;
+    font-weight: 680;
   }
 
-  .search-box {
-    margin: 10px;
-    padding: 0 10px;
+  #newFriendButton:hover,
+  .mobile-action-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .desktop-add-icon {
+    display: none;
+  }
+
+  .mobile-add-label {
+    display: inline;
+  }
+
+  .sidebar-search {
+    display: none;
+    margin: 0 16px 12px;
+    padding: 0 12px;
+  }
+
+  .app-shell.mobile-search-open .sidebar-search {
+    display: flex;
   }
 
   .search-box input {
@@ -1953,11 +2106,11 @@ h1 {
   }
 
   .friend-list {
-    padding: 0 6px 10px;
+    padding: 8px 12px 12px;
   }
 
   .request-panel {
-    padding: 0 6px 10px;
+    padding: 8px 12px 12px;
   }
 
   .contact-manager,
@@ -1966,13 +2119,77 @@ h1 {
     min-height: 44px;
   }
 
+  .friend-item {
+    min-height: 68px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    justify-content: normal;
+    gap: 12px;
+    padding: 10px 8px;
+  }
+
+  .friend-meta,
+  .friend-time {
+    display: block;
+  }
+
+  .chat-panel {
+    display: none;
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .app-shell.mobile-conversation-open[data-view="messages"] .sidebar,
+  .app-shell.mobile-conversation-open[data-view="messages"] .app-nav {
+    display: none;
+  }
+
+  .app-shell.mobile-conversation-open[data-view="messages"] .chat-panel {
+    display: flex;
+  }
+
+  .app-shell[data-view="requests"] .brand-bar {
+    display: flex;
+  }
+
+  .app-shell[data-view="requests"] .contacts-panel {
+    display: none;
+  }
+
+  .app-shell.mobile-contact-open[data-view="requests"] .sidebar,
+  .app-shell.mobile-contact-open[data-view="requests"] .app-nav {
+    display: none;
+  }
+
+  .app-shell.mobile-contact-open[data-view="requests"] .contacts-panel {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: flex;
+  }
+
   .contacts-panel {
+    position: relative;
     padding: 18px;
+  }
+
+  .mobile-panel-back {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    z-index: 1;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    padding: 0 8px;
+    color: var(--accent);
+    background: transparent;
+    font-size: 16px;
+    font-weight: 680;
   }
 
   .contact-card {
     gap: 18px;
-    padding: 12px;
+    padding: 56px 12px 12px;
   }
 
   .contact-card-header {
@@ -1997,7 +2214,13 @@ h1 {
 
   .moments-topbar {
     min-height: 58px;
-    padding: 12px 16px;
+    padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+  }
+
+  .app-shell[data-view="moments"] .moments-panel {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 12px;
   }
 
   .moments-cover {
@@ -2018,21 +2241,24 @@ h1 {
     max-width: 250px;
   }
 
-.friend-item {
-    min-height: 62px;
-    grid-template-columns: 44px;
-    justify-content: center;
-    padding: 8px;
-  }
-
-  .friend-meta,
-  .friend-time {
-    display: none;
-  }
-
   .chat-header {
-    min-height: 72px;
-    padding: 14px;
+    min-height: calc(62px + env(safe-area-inset-top));
+    padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+    gap: 10px;
+  }
+
+  .mobile-back-button {
+    width: 32px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    background: transparent;
+    font-size: 34px;
+    line-height: 1;
   }
 
   .message-list {
@@ -2065,6 +2291,26 @@ h1 {
   .tool-button {
     width: 32px;
     height: 32px;
+  }
+
+  .self-card-dialog {
+    width: calc(100vw - 28px);
+  }
+
+  .self-card-surface {
+    gap: 20px;
+    padding: 28px 20px 20px;
+  }
+
+  .self-card-head {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 18px;
+  }
+
+  .self-card-head .avatar.large {
+    width: 62px;
+    height: 62px;
   }
 }
 
